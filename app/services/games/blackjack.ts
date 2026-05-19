@@ -15,6 +15,7 @@ import { decrypt } from '@/lib/utils';
 import { UserModel } from '@parthenonlab/models';
 
 import { ActiveGameModel } from '@/models/game';
+import { updateActivity } from '@/services/activity';
 import { getStats, updateStats } from '@/services/stats';
 
 export const updateBlackjackGame = async (
@@ -53,6 +54,7 @@ export const updateBlackjackGame = async (
   }
 
   await updateStats(GameCode.Blackjack, discordId, updatedStats);
+  await updateActivity('blackjack', discordId);
 
   await ActiveGameModel.findOneAndDelete({
     discord_id: discordId,
