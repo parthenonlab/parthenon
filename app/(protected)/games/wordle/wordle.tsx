@@ -63,6 +63,7 @@ export const Wordle = () => {
   const currentGuessRef = useRef(currentGuess);
   const gameKeyRef = useRef<string | null>(null);
   const gameStatusRef = useRef(status);
+  const hasEverBeenReadyRef = useRef(false);
   const hasNotifiedRef = useRef(false);
   const isUpdatingRef = useRef(false);
   const pendingNewGameRef = useRef(false);
@@ -190,24 +191,35 @@ export const Wordle = () => {
 
   useEffect(() => {
     if (answer.length === 0 || answer === answerRef.current) return;
+
     answerRef.current = answer;
-    setIsGameReady(false);
+    gameKeyRef.current = null;
+
+    if (!hasEverBeenReadyRef.current) setIsGameReady(false);
+
     (async () => {
       const success = await getGame();
+
       if (!success) {
         onReset();
         setPage(GamePage.Overview);
+        return;
       }
+
+      hasEverBeenReadyRef.current = true;
+      onResume();
     })();
-  }, [answer, getGame, onReset]);
+  }, [answer, getGame, onReset, onResume]);
 
   useEffect(() => {
     if (
       (status !== WordleStatus.Answered && status !== WordleStatus.Completed) ||
       hasNotifiedRef.current
-    ) return;
+    )
+      return;
 
     hasNotifiedRef.current = true;
+
     fetchPost(API_URLS.NOTIFY_WORDLE, {
       answer,
       guesses: guesses.map(g => g.word),
