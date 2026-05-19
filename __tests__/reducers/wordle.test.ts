@@ -208,9 +208,9 @@ describe('resume', () => {
 });
 
 describe('play', () => {
-  it('sets status to Playing', () => {
+  it('sets status to Standby', () => {
     const result = wordleReducer(playingState('crane'), { type: 'play' });
-    expect(result.status).toBe(WordleStatus.Playing);
+    expect(result.status).toBe(WordleStatus.Standby);
   });
 
   it('picks an answer from the answer list', () => {

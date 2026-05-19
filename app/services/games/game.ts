@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { GameCode } from '@/enums/games';
 
 import {
@@ -21,7 +19,7 @@ export const createActiveGame = async (
   payload: ActiveGameRequest,
   discordId: string,
 ): Promise<Partial<ActiveGame>> => {
-  const key = uuidv4();
+  const key = crypto.randomUUID();
   const sessionKey = payload.data.sessionKey!;
 
   if (payload.code === GameCode.Wordle) {
