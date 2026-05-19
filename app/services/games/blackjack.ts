@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { BlackjackStats } from '@parthenonlab/types';
 
 import { INITIAL_BLACKJACK } from '@/constants/stats';
@@ -15,6 +13,7 @@ import { decrypt } from '@/lib/utils';
 import { UserModel } from '@parthenonlab/models';
 
 import { ActiveGameModel } from '@/models/game';
+import { updateActivity } from '@/services/activity';
 import { getStats, updateStats } from '@/services/stats';
 
 export const updateBlackjackGame = async (
@@ -22,7 +21,7 @@ export const updateBlackjackGame = async (
   discordId: string,
   payload: ActiveGameRequest,
 ): Promise<ActiveGameResult<BlackjackStats>> => {
-  const updatedKey = uuidv4();
+  const updatedKey = crypto.randomUUID();
   const statusString = decrypt(payload.data.sessionCode!);
   const status = statusString.split('-')[0];
   const isDouble = statusString.split('-')[1] === 'double';
@@ -53,6 +52,7 @@ export const updateBlackjackGame = async (
   }
 
   await updateStats(GameCode.Blackjack, discordId, updatedStats);
+  await updateActivity('blackjack', discordId);
 
   await ActiveGameModel.findOneAndDelete({
     discord_id: discordId,

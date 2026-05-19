@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { UserModel } from '@parthenonlab/models';
 
 import { INITIAL_WORDLE } from '@/constants/stats';
@@ -17,6 +15,7 @@ import {
 
 import { decrypt } from '@/lib/utils';
 import { ActiveGameModel } from '@/models/game';
+import { updateActivity } from '@/services/activity';
 import { getStats, updateStats } from '@/services/stats';
 
 export const updateWordleGame = async (
@@ -24,7 +23,7 @@ export const updateWordleGame = async (
   discordId: string,
   payload: ActiveGameRequest,
 ): Promise<ActiveGameResult<WordleStats>> => {
-  const updatedKey = uuidv4();
+  const updatedKey = crypto.randomUUID();
   const guess = decrypt(payload.data.sessionCode!);
 
   const { answer, guesses } = game.data as WordleGameData;
@@ -55,6 +54,7 @@ export const updateWordleGame = async (
 
     await Promise.all([
       updateStats(GameCode.Wordle, discordId, updatedStats),
+      updateActivity('wordle', discordId),
       UserModel.findOneAndUpdate(
         { discord_id: discordId },
         { $inc: { cash: WORDLE_REWARDS[newGuesses.length - 1] } },
@@ -80,6 +80,7 @@ export const updateWordleGame = async (
 
     await Promise.all([
       updateStats(GameCode.Wordle, discordId, updatedStats),
+      updateActivity('wordle', discordId),
       ActiveGameModel.findOneAndDelete({
         discord_id: discordId,
         key: game.key,
