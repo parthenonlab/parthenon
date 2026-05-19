@@ -93,7 +93,6 @@ export const wordleReducer = (
     case 'play':
       return {
         ...INITIAL_STATE_WDL,
-        status: WordleStatus.Playing,
         answer: generateAnswer(),
       };
     case 'key':

@@ -15,6 +15,7 @@ const activeGameSchema = new Schema<ActiveGame>(
   {
     collection: 'games',
     versionKey: false,
+    timestamps: true,
     toObject: {
       transform: (_doc: unknown, ret: Record<string, unknown>) => {
         delete ret._id;
@@ -26,6 +27,7 @@ const activeGameSchema = new Schema<ActiveGame>(
 
 activeGameSchema.index({ discord_id: 1, code: 1 });
 activeGameSchema.index({ discord_id: 1, key: 1 });
+activeGameSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7200 });
 
 export const ActiveGameModel =
   models.ActiveGame || model<ActiveGame>('ActiveGame', activeGameSchema);
