@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { UserModel } from '@parthenonlab/models';
 
 import { INITIAL_WORDLE } from '@/constants/stats';
@@ -25,7 +23,7 @@ export const updateWordleGame = async (
   discordId: string,
   payload: ActiveGameRequest,
 ): Promise<ActiveGameResult<WordleStats>> => {
-  const updatedKey = uuidv4();
+  const updatedKey = crypto.randomUUID();
   const guess = decrypt(payload.data.sessionCode!);
 
   const { answer, guesses } = game.data as WordleGameData;

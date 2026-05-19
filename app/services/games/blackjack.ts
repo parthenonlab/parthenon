@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { BlackjackStats } from '@parthenonlab/types';
 
 import { INITIAL_BLACKJACK } from '@/constants/stats';
@@ -23,7 +21,7 @@ export const updateBlackjackGame = async (
   discordId: string,
   payload: ActiveGameRequest,
 ): Promise<ActiveGameResult<BlackjackStats>> => {
-  const updatedKey = uuidv4();
+  const updatedKey = crypto.randomUUID();
   const statusString = decrypt(payload.data.sessionCode!);
   const status = statusString.split('-')[0];
   const isDouble = statusString.split('-')[1] === 'double';
