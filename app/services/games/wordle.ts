@@ -17,6 +17,7 @@ import {
 
 import { decrypt } from '@/lib/utils';
 import { ActiveGameModel } from '@/models/game';
+import { updateActivity } from '@/services/activity';
 import { getStats, updateStats } from '@/services/stats';
 
 export const updateWordleGame = async (
@@ -55,6 +56,7 @@ export const updateWordleGame = async (
 
     await Promise.all([
       updateStats(GameCode.Wordle, discordId, updatedStats),
+      updateActivity('wordle', discordId),
       UserModel.findOneAndUpdate(
         { discord_id: discordId },
         { $inc: { cash: WORDLE_REWARDS[newGuesses.length - 1] } },
@@ -80,6 +82,7 @@ export const updateWordleGame = async (
 
     await Promise.all([
       updateStats(GameCode.Wordle, discordId, updatedStats),
+      updateActivity('wordle', discordId),
       ActiveGameModel.findOneAndDelete({
         discord_id: discordId,
         key: game.key,
