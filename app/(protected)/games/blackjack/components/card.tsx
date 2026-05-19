@@ -1,11 +1,16 @@
 import Image from 'next/image';
 
 import { CardSize } from '@/enums/games';
-import { CardBoxProps } from '@/interfaces/games';
+import { PlayCard } from '@/interfaces/games';
 import { getSuitSVG } from '@/lib/utils/cards';
 
 import owl from '@/images/owl.png';
 import styles from '../styles/card.module.scss';
+
+interface CardBoxProps extends PlayCard {
+  order: number | undefined;
+  animate: 'up' | 'down' | undefined;
+}
 
 export const CardBox = ({ order, animate, rank, size, suit }: CardBoxProps) => {
   const suitSVG = getSuitSVG(suit);

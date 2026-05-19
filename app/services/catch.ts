@@ -1,18 +1,13 @@
 import { Catch } from '@parthenonlab/types';
 import { CatchModel } from '@parthenonlab/models';
 import { POKEMON_ID_MAP } from '@/constants/pokemon';
+import { CatchesResponse } from '@/interfaces/catch';
 
 type CatchSort = 'recent' | 'name' | 'id';
 
 const SORT_MAP: Record<Exclude<CatchSort, 'name'>, Record<string, 1 | -1>> = {
   recent: { caught_at: -1 },
   id: { pokemon_id: 1 },
-};
-
-export type CatchesResponse = {
-  catches: Catch[];
-  total: number;
-  unique: number;
 };
 
 export const getCatches = async (

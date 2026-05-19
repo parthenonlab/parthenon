@@ -19,7 +19,7 @@ import { SilverIcon } from '@/images/icons';
 import { Pokemon } from '@/interfaces/games';
 import { formatDate, formatTime, formatPokemonName } from '@/lib/utils';
 
-import type { CatchesResponse } from '@/services/catch';
+import type { CatchesResponse } from '@/interfaces/catch';
 
 import styles from './page.module.scss';
 

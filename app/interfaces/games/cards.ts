@@ -23,9 +23,4 @@ export interface PlayCard {
   suit: CardSuit;
 }
 
-export interface CardBoxProps extends PlayCard {
-  order: number | undefined;
-  animate: 'up' | 'down' | undefined;
-}
-
 export type CardDeck = PlayCard[];

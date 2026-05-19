@@ -15,7 +15,7 @@ import { useFetch } from '@/hooks';
 import { Pokemon } from '@/interfaces/games';
 import { formatPokemonName } from '@/lib/utils';
 
-import type { CatchesResponse } from '@/services/catch';
+import type { CatchesResponse } from '@/interfaces/catch';
 
 import styles from './page.module.scss';
 
