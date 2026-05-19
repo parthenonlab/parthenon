@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { Catch } from '@parthenonlab/types';
-
 import {
   POKEBALL_IMAGE_MAP,
   POKEMON_TYPE_IMAGE_MAP,
@@ -16,6 +14,8 @@ import { Loading } from '@/components';
 import { useFetch } from '@/hooks';
 import { Pokemon } from '@/interfaces/games';
 import { formatPokemonName } from '@/lib/utils';
+
+import type { CatchesResponse } from '@/services/catch';
 
 import styles from './page.module.scss';
 
@@ -39,7 +39,7 @@ const fetchAllPokemon = async (): Promise<Pokemon[]> => {
 };
 
 export const Pokedex = () => {
-  const { fetchGetArray } = useFetch();
+  const { fetchGet } = useFetch();
   const [pokemon, setPokemon] = useState<Pokemon[]>([]);
   const [caughtMap, setCaughtMap] = useState<Map<number, CaughtEntry>>(
     new Map(),
@@ -47,28 +47,29 @@ export const Pokedex = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([fetchAllPokemon(), fetchGetArray<Catch>('/api/catches')]).then(
-      ([allPokemon, catches]) => {
-        setPokemon(allPokemon);
-        const map = new Map<number, CaughtEntry>();
-        for (const c of catches) {
-          const existing = map.get(c.pokemon_id);
-          if (existing) {
-            existing.count += 1;
-            const date = new Date(c.caught_at);
-            if (date > existing.caughtAt) existing.caughtAt = date;
-          } else {
-            map.set(c.pokemon_id, {
-              caughtAt: new Date(c.caught_at),
-              count: 1,
-            });
-          }
+    Promise.all([
+      fetchAllPokemon(),
+      fetchGet<CatchesResponse>('/api/catches?limit=0'),
+    ]).then(([allPokemon, result]) => {
+      setPokemon(allPokemon);
+      const map = new Map<number, CaughtEntry>();
+      for (const c of result?.catches ?? []) {
+        const existing = map.get(c.pokemon_id);
+        if (existing) {
+          existing.count += 1;
+          const date = new Date(c.caught_at);
+          if (date > existing.caughtAt) existing.caughtAt = date;
+        } else {
+          map.set(c.pokemon_id, {
+            caughtAt: new Date(c.caught_at),
+            count: 1,
+          });
         }
-        setCaughtMap(map);
-        setLoading(false);
-      },
-    );
-  }, [fetchGetArray]);
+      }
+      setCaughtMap(map);
+      setLoading(false);
+    });
+  }, [fetchGet]);
 
   if (loading) return <Loading />;
 
