@@ -4,24 +4,26 @@ import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 import { getCatches } from '@/services/catch';
 
-/**
- * GET /api/catches
- * Returns all catches for the authenticated Discord user.
- *
- * @returns An array of Catch objects, or an error response
- */
 export const GET = withApiAuth(
   async (
-    _request: NextRequest,
+    request: NextRequest,
     _context: { params: Promise<{}> },
     discordId: string,
   ) => {
     try {
       await connectDatabase();
 
-      const catches = await getCatches(discordId);
+      const { searchParams } = new URL(request.url);
+      const skip = parseInt(searchParams.get('skip') ?? '0', 10);
+      const limit = parseInt(searchParams.get('limit') ?? '30', 10);
+      const sort = (searchParams.get('sort') ?? 'recent') as
+        | 'recent'
+        | 'name'
+        | 'id';
 
-      return NextResponse.json(catches);
+      const result = await getCatches(discordId, skip, limit, sort);
+
+      return NextResponse.json(result);
     } catch (error) {
       return NextResponse.json(
         {
