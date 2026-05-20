@@ -149,7 +149,14 @@ export const Wordle = () => {
 
     if (!result) {
       pendingNewGameRef.current = false;
-      onNetworkError();
+      const postGuessStatus = gameStatusRef.current as WordleStatus;
+
+      if (
+        postGuessStatus !== WordleStatus.Answered &&
+        postGuessStatus !== WordleStatus.Completed
+      ) {
+        onNetworkError();
+      }
       return;
     }
 
