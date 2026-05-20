@@ -47,11 +47,6 @@ export const updateWordleGame = async (
       totalWon: stats.totalWon + 1,
     };
 
-    await ActiveGameModel.findOneAndDelete({
-      discord_id: discordId,
-      key: game.key,
-    });
-
     await Promise.all([
       updateStats(GameCode.Wordle, discordId, updatedStats),
       updateActivity('wordle', discordId),
@@ -61,11 +56,16 @@ export const updateWordleGame = async (
       ),
     ]);
 
+    await ActiveGameModel.findOneAndDelete({
+      discord_id: discordId,
+      key: game.key,
+    });
+
     return { key: updatedKey, cashDelta: WORDLE_REWARDS[newGuesses.length - 1], stats: updatedStats };
   } else if (isAttempt) {
     await ActiveGameModel.findOneAndUpdate(
       { discord_id: discordId, code: GameCode.Wordle },
-      { key: updatedKey, data: { answer, guesses: newGuesses } },
+      { $set: { key: updatedKey, data: { answer, guesses: newGuesses } } },
     );
 
     return { key: updatedKey };
