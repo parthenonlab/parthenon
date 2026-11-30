@@ -12,7 +12,6 @@ jest.mock('@/constants/wordle', () => ({
     reward: null,
     status: WordleStatus.Standby,
   },
-  MAX_ATTEMPTS: 6,
   WORD_LENGTH: 5,
   WORD_LIST: ['crane', 'brain', 'slate', 'light', 'chair', 'grape'],
   WORDLE_REWARDS: [10000, 1000, 500, 250, 100, 50],

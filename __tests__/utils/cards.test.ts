@@ -1,4 +1,3 @@
-import { CardSize } from '@/enums/games';
 import { PlayCard } from '@/interfaces/games';
 
 import {
@@ -8,11 +7,7 @@ import {
   shuffleDeck,
 } from '@/lib/utils/cards';
 
-const makeCard = (rank: string, suit = 'hearts'): PlayCard => ({
-  rank: rank as PlayCard['rank'],
-  suit: suit as PlayCard['suit'],
-  size: CardSize.Large,
-});
+import { makeCard } from '../helpers/cards';
 
 describe('createCardDeck', () => {
   it('creates a 52-card deck', () => {

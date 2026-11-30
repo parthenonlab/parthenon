@@ -1,19 +1,10 @@
 import { INITIAL_STATE_BLK } from '@/constants/cards';
-import { BlackjackStatus, CardSize } from '@/enums/games';
-import { BlackjackState, PlayCard } from '@/interfaces/games';
+import { BlackjackStatus } from '@/enums/games';
+import { BlackjackState } from '@/interfaces/games';
 import { blackjackReducer } from '@/lib/reducers/blackjack';
 import { getHandValue } from '@/lib/utils/cards';
 
-const makeCard = (rank: string, suit = 'hearts'): PlayCard => ({
-  rank: rank as PlayCard['rank'],
-  suit: suit as PlayCard['suit'],
-  size: CardSize.Large,
-});
-
-const makeDeck = (...cards: PlayCard[]): PlayCard[] => [
-  ...cards,
-  ...Array(52 - cards.length).fill(makeCard('2', 'spades')),
-];
+import { makeCard, makeDeck } from '../helpers/cards';
 
 const playingState = (
   overrides: Partial<BlackjackState> = {},
