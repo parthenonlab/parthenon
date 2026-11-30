@@ -1,4 +1,7 @@
 import { Metadata } from 'next';
+
+import { SOCIAL_URLS } from '@/constants/navigation';
+
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {
@@ -12,17 +15,19 @@ const Privacy = () => {
     <div className={styles.privacy}>
       <div className={styles.headline}>
         <h1>PRIVACY POLICY</h1>
-        <p>Effective Date: April 27, 2026</p>
+        <p>Effective Date: December 1, 2026</p>
       </div>
       <ul className={styles.sections}>
         <li>
           <h2>INTRODUCTION</h2>
           <p>
-            This Privacy Policy explains how we collect, use, disclose, and
-            protect your information when you use the Parthenon website
-            (&quot;Site&quot;) and the Little Owl Discord and Twitch bot
-            (&quot;Bot&quot;). By using the Site and Bot, you agree to the
-            collection and use of information in accordance with this policy.
+            The Parthenon website (&quot;Site&quot;) and the Little Owl Discord
+            and Twitch bot (&quot;Bot&quot;) are operated by AthenaUS
+            (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). This Privacy
+            Policy explains how we collect, use, disclose, and protect your
+            information when you use the Site and Bot. By using the Site and
+            Bot, you agree to the collection and use of information in
+            accordance with this policy.
           </p>
         </li>
         <li>
@@ -31,30 +36,46 @@ const Privacy = () => {
           <ul className={styles.list}>
             <li>
               <p>
-                <span>Personal Information</span>: We collect limited user
-                information (such as user ID, name, and avatar) solely for
-                authentication purposes via{' '}
+                <span>Personal Information</span>: We use{' '}
                 <a href="https://clerk.com/" target="_blank">
                   Clerk
-                </a>
-                . We do not store personal information on our own servers,
-                except for the unique user ID provided by Discord and Twitch.
-                This ID is used exclusively to verify your identity during login
-                and is not used for tracking, profiling, or marketing purposes.
+                </a>{' '}
+                to log you in via Discord or Twitch. Clerk handles your login
+                details (such as your email address and avatar), and we do not
+                store your email address on our own servers. When you log in to
+                the Site or interact with the Bot, we store a profile containing
+                your Discord and/or Twitch user ID, username, and display name,
+                along with your Twitch subscription months and your community
+                subscriber status. This information is used to identify your
+                account, link your Discord and Twitch accounts, and display your
+                profile. It is not used for tracking, profiling, or marketing
+                purposes.
               </p>
             </li>
             <li>
               <p>
                 <span>Usage Information</span>: We collect data about your
-                interactions with the Site and Bot, such as messages sent,
-                commands used, and mini-games played. This information helps us
-                improve functionality and user experience.
+                interactions with the Site and Bot, such as messages you send
+                (which earn virtual currency), commands used, and mini-games
+                played. Deleted messages may be logged to our private moderation
+                channel. If a user is banned, their deleted messages are always
+                logged. This information helps us improve functionality,
+                moderate the community, and improve user experience.
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Analytics</span>: We use Vercel Web Analytics to
+                understand how the Site is used. It collects anonymous,
+                aggregated data such as pages visited, the referring site,
+                browser, device type, and country. It does not use cookies and
+                does not identify you personally.
               </p>
             </li>
           </ul>
         </li>
         <li>
-          <h2>COOKIES &amp; SESSION STORAGE</h2>
+          <h2>COOKIES &amp; BROWSER STORAGE</h2>
           <p>
             We use strictly necessary session cookies set by{' '}
             <a href="https://clerk.com/" target="_blank">
@@ -65,7 +86,9 @@ const Privacy = () => {
             Session Storage in your browser to avoid duplicate login
             notifications during a single browsing session. This data is never
             transmitted to our servers and is cleared when you close your
-            browser tab.
+            browser tab. We also use Local Storage to remember your light or
+            dark theme preference. This stays in your browser and is never sent
+            to our servers.
           </p>
         </li>
         <li>
@@ -83,9 +106,9 @@ const Privacy = () => {
             </li>
             <li>
               <p>
-                Log certain user actions (such as logins, account linking, and
-                upgrades) to a private internal Discord channel for
-                administrative monitoring.
+                Log certain user actions, such as logins, account linking,
+                upgrades, and deleted messages, to our private moderation
+                channel.
               </p>
             </li>
             <li>
@@ -106,11 +129,34 @@ const Privacy = () => {
           <ul className={styles.list}>
             <li>
               <p>
-                <span>Service Providers</span>: We may share information with
-                Clerk for authentication purposes only. Clerk handles user
-                information as necessary to facilitate login and account
-                management for the Site.
+                <span>Service Providers</span>: We share information with the
+                following providers only as needed to run the Site and Bot:
               </p>
+              <ul className={styles.list}>
+                <li>
+                  <p>
+                    <span>Clerk</span>, for login and account management.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <span>Vercel</span>, for hosting the Site and collecting
+                    anonymous usage analytics.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <span>MongoDB Atlas</span>, our database, which stores your
+                    account data.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <span>Discord</span>, which hosts our private moderation
+                    channel.
+                  </p>
+                </li>
+              </ul>
             </li>
             <li>
               <p>
@@ -120,6 +166,15 @@ const Privacy = () => {
               </p>
             </li>
           </ul>
+        </li>
+        <li>
+          <h2>CHILDREN&apos;S PRIVACY</h2>
+          <p>
+            The Site and Bot are not intended for children under 13, and we do
+            not knowingly collect personal information from them. If you believe
+            a child under 13 has provided us with personal information, please
+            contact us and we will delete it.
+          </p>
         </li>
         <li>
           <h2>YOUR PRIVACY RIGHTS UNDER CCPA</h2>
@@ -238,25 +293,31 @@ const Privacy = () => {
         <li>
           <h2>DATA RETENTION</h2>
           <p>
-            We retain your personal information only for as long as necessary to
-            fulfill the purposes for which it was collected and to comply with
-            legal obligations.
+            We keep your account data for as long as your account is active. If
+            you are banned from the AthenaUS Discord server, your account and
+            its data are deleted. You can also request deletion of your data at
+            any time by contacting us. Messages logged to our private moderation
+            channel may be kept for moderation purposes.
           </p>
         </li>
         <li>
           <h2>CHANGES TO PRIVACY POLICY</h2>
           <p>
-            We may modify this policy at any time. If we do, we will provide
-            notice of such changes by posting the updated Privacy Policy on the
-            Site. Your continued use of the Site and Bot following the posting
-            of changes constitutes your acceptance of such changes.
+            We may modify this policy at any time. If we do, we will post the
+            updated Privacy Policy on the Site and include the changes in our
+            patch notes in the{' '}
+            <a href={SOCIAL_URLS.Discord} target="_blank">
+              AthenaUS Discord server
+            </a>
+            . Your continued use of the Site and Bot following the posting of
+            changes constitutes your acceptance of such changes.
           </p>
         </li>
         <li>
           <h2>CONTACT INFORMATION</h2>
           <p>
-            If you have any questions about this Privacy Policy, please send a
-            message to&nbsp;
+            If you have any questions about this Privacy Policy or wish to
+            exercise your privacy rights, please contact AthenaUS at&nbsp;
             <a href="mailto:athena@parthenon.app">athena@parthenon.app</a>.
           </p>
         </li>

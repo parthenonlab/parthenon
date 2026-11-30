@@ -9,13 +9,7 @@ import { Header, Loading } from '@/components';
 import { SOCIAL_URLS } from '@/constants/navigation';
 import avatar from '@/images/avatar.png';
 
-import {
-  BskyIcon,
-  GithubIcon,
-  InstagramIcon,
-  TwitchIcon,
-  XIcon,
-} from '@/images/icons';
+import { GithubIcon, InstagramIcon, TwitchIcon, XIcon } from '@/images/icons';
 
 import styles from '@/styles/page.module.scss';
 
@@ -58,9 +52,6 @@ const HomeContent = () => {
               </a>
               <a href={SOCIAL_URLS.X} target="_blank">
                 <XIcon />
-              </a>
-              <a href={SOCIAL_URLS.Bluesky} target="_blank">
-                <BskyIcon />
               </a>
               <a href={SOCIAL_URLS.Github} target="_blank">
                 <GithubIcon />
