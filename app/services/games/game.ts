@@ -1,3 +1,5 @@
+import { incCash } from '@parthenonlab/services';
+
 import { GameCode } from '@/enums/games';
 
 import {
@@ -10,7 +12,6 @@ import {
 
 import { decrypt, GameError } from '@/lib/utils';
 import { ActiveGameModel } from '@/models/game';
-import { addCash, deductCash } from '@/services/user';
 
 import { updateBlackjackGame } from './blackjack';
 import { updateWordleGame } from './wordle';
@@ -38,7 +39,7 @@ export const createActiveGame = async (
     const bet = parseInt(decrypt(sessionKey), 10);
     if (isNaN(bet) || bet <= 0) throw new GameError('Invalid bet');
 
-    const deducted = await deductCash(discordId, bet);
+    const deducted = await incCash({ discord_id: discordId }, -bet);
     if (!deducted) throw new GameError('Insufficient funds', 422);
 
     const data: BlackjackGameData = { bet };
@@ -50,7 +51,7 @@ export const createActiveGame = async (
         { upsert: true },
       );
     } catch (error) {
-      await addCash(discordId, bet);
+      await incCash({ discord_id: discordId }, bet);
       throw error;
     }
 

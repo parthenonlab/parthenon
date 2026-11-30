@@ -3,11 +3,11 @@
 import { redirect } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { INITIAL_BLACKJACK } from '@parthenonlab/core';
 import { BlackjackStats, Stats as StatsData, User } from '@parthenonlab/types';
 
 import { API_URLS } from '@/constants/api';
 import { GAME_OVER_STATUS_BLK } from '@/constants/cards';
-import { INITIAL_BLACKJACK } from '@/constants/stats';
 import { GameCode, GamePage } from '@/enums/games';
 
 import { useBlackjack, useFetch, useModal, useParthenon } from '@/hooks';
@@ -52,10 +52,10 @@ export const Blackjack = () => {
   const gameSavedRef = useRef(false);
 
   const fetchStats = useCallback(async () => {
-    if (!user?.discord_id) return;
+    if (!user?.discord) return;
 
     const data = await fetchGet<StatsData>(
-      `${API_URLS.STATS}/${user.discord_id}`,
+      `${API_URLS.STATS}/${user.discord.id}`,
     );
     setStats(data?.[GameCode.Blackjack] ?? INITIAL_BLACKJACK);
     setIsStatsFetched(true);
@@ -66,26 +66,29 @@ export const Blackjack = () => {
     fetchStats();
   }, [fetchStats, isStatsFetched, isUserFetched]);
 
-  const getGame = useCallback(async (skipLoading = false): Promise<boolean> => {
-    if (!skipLoading) setIsGameReady(false);
-    const game = await fetchPost<
-      ActiveGameResult<BlackjackStats>,
-      ActiveGameRequest
-    >(API_URLS.GAMES, {
-      code: GameCode.Blackjack,
-      data: {
-        sessionKey: encrypt('' + betRef.current),
-      },
-    });
+  const getGame = useCallback(
+    async (skipLoading = false): Promise<boolean> => {
+      if (!skipLoading) setIsGameReady(false);
+      const game = await fetchPost<
+        ActiveGameResult<BlackjackStats>,
+        ActiveGameRequest
+      >(API_URLS.GAMES, {
+        code: GameCode.Blackjack,
+        data: {
+          sessionKey: encrypt('' + betRef.current),
+        },
+      });
 
-    if (game) {
-      gameKeyRef.current = game.key;
-      setIsGameReady(true);
-      return true;
-    }
+      if (game) {
+        gameKeyRef.current = game.key;
+        setIsGameReady(true);
+        return true;
+      }
 
-    return false;
-  }, [fetchPost]);
+      return false;
+    },
+    [fetchPost],
+  );
 
   const updateGame =
     useCallback(async (): Promise<ActiveGameResult<BlackjackStats> | null> => {
@@ -153,8 +156,7 @@ export const Blackjack = () => {
     onSetStatus();
   }, [dealerHand, playerHand, onSetStatus]);
 
-  if (isUserFetched && (!user || !user.discord_username))
-    redirect('/dashboard');
+  if (isUserFetched && !user?.discord) redirect('/dashboard');
 
   const handleBack = () => {
     onReset();

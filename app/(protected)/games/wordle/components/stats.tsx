@@ -2,7 +2,7 @@ import { Chart as ChartJS, registerables } from 'chart.js';
 import ChartDataLabels, { Context } from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 
-import { INITIAL_WORDLE } from '@/constants/stats';
+import { INITIAL_WORDLE } from '@parthenonlab/core';
 import { WordleStats } from '@parthenonlab/types';
 
 import styles from '../styles/stats.module.scss';

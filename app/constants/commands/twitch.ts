@@ -1,9 +1,5 @@
 export const TWITCH_COMMANDS = [
   {
-    name: '!bsky',
-    description: 'Displays the link for AthenaUS Bluesky',
-  },
-  {
     name: '!commands',
     description: 'Displays the link for the list of all commands',
   },
@@ -17,14 +13,14 @@ export const TWITCH_COMMANDS = [
   },
   {
     name: '!gamble',
-    sub: '<value>',
-    description: 'Play your points for a chance to double it',
+    sub: '<amount>',
+    description: 'Play your silver coins for a chance to double it',
     note: 'Accepted Values: <positive number> | half | all',
   },
   {
     name: '!give',
-    sub: '<@username> <value>',
-    description: 'Give your points to another user',
+    sub: '<@username> <amount>',
+    description: 'Give silver coins to another user',
     note: 'Accepted Value: <positive number>',
   },
   {
@@ -38,7 +34,7 @@ export const TWITCH_COMMANDS = [
   },
   {
     name: '!points',
-    description: 'View your current balance',
+    description: 'Display the amount of silver coins you have',
   },
   {
     name: '!steam',
@@ -46,11 +42,11 @@ export const TWITCH_COMMANDS = [
   },
   {
     name: '!switch',
-    description: 'Displays the link for AthenaUS Friend Code',
+    description: 'Displays the AthenaUS Switch Friend Code',
   },
   {
     name: '!twitter',
-    description: 'Displays the link for AthenaUS Twitter',
+    description: 'Displays the link for AthenaUS X (Twitter)',
   },
   {
     name: '!web',

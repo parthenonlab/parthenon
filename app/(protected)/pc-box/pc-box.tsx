@@ -1,23 +1,25 @@
 'use client';
 
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { Catch } from '@parthenonlab/types';
-
 import {
-  POKEBALL_IMAGE_MAP,
-  POKEMON_TYPE_IMAGE_MAP,
-  POKEMON_TYPE_MAP,
-  POKEMON_URLS,
-} from '@/constants/pokemon';
+  getPCBoxCapacity,
+  getPokeballImage,
+  getPokemonIcon,
+  getPokemonTypeImage,
+  PC_BOX,
+  POKEMON_LIST,
+} from '@parthenonlab/core';
 
-import { API_URLS } from '@/constants/api/urls';
+import { PokemonCatch, User } from '@parthenonlab/types';
+
 import { Loading } from '@/components';
+import { API_URLS } from '@/constants/api/urls';
 import { useFetch, useParthenon } from '@/hooks';
 import { SilverIcon } from '@/images/icons';
-import { Pokemon } from '@/interfaces/games';
-import { formatDate, formatTime, formatPokemonName } from '@/lib/utils';
+import { formatDate, formatTime } from '@/lib/utils';
 
 import type { CatchesResponse } from '@/interfaces/catch';
 
@@ -25,38 +27,12 @@ import styles from './page.module.scss';
 
 const LIMIT = 30;
 
-const fetchAllPokemon = async (): Promise<Map<number, Pokemon>> => {
-  const listRes = await fetch(`${POKEMON_URLS.POKEAPI}?limit=151`);
-  const list = await listRes.json();
-
-  const map = new Map<number, Pokemon>();
-  list.results.forEach((entry: { name: string; url: string }, i: number) => {
-    map.set(i + 1, {
-      id: i + 1,
-      name: entry.name,
-      sprite: `${POKEMON_URLS.POKEMONDB}/${entry.name}.png`,
-      types: POKEMON_TYPE_MAP[entry.name] ?? [],
-    });
-  });
-  return map;
-};
-
-const getBoxCapacity = (
-  subscriber: boolean,
-  linked: boolean,
-  boxSpace: number,
-) => {
-  let capacity = subscriber ? 300 : 30;
-  if (linked) capacity += 50;
-  capacity += boxSpace;
-  return capacity;
-};
+const POKEMON_BY_ID = new Map(POKEMON_LIST.map(p => [p.id, p]));
 
 export const PcBox = () => {
   const { fetchDelete, fetchGet, fetchPatch } = useFetch();
-  const { user, setStateUser } = useParthenon();
-  const [pokemonMap, setPokemonMap] = useState<Map<number, Pokemon>>(new Map());
-  const [catches, setCatches] = useState<Catch[]>([]);
+  const { isUserFetched, user, setStateUser } = useParthenon();
+  const [catches, setCatches] = useState<PokemonCatch[]>([]);
   const [total, setTotal] = useState(0);
   const [unique, setUnique] = useState(0);
   const [skip, setSkip] = useState(0);
@@ -69,13 +45,9 @@ export const PcBox = () => {
   const initialized = useRef(false);
 
   useEffect(() => {
-    Promise.all([
-      fetchAllPokemon(),
-      fetchGet<CatchesResponse>(
-        `${API_URLS.CATCHES}?skip=0&limit=${LIMIT}&sort=recent`,
-      ),
-    ]).then(([allPokemon, result]) => {
-      setPokemonMap(allPokemon);
+    fetchGet<CatchesResponse>(
+      `${API_URLS.CATCHES}?skip=0&limit=${LIMIT}&sort=recent`,
+    ).then(result => {
       if (result) {
         setCatches(result.catches);
         setTotal(result.total);
@@ -102,40 +74,29 @@ export const PcBox = () => {
     });
   }, [sort, fetchGet]);
 
-  const linked = !!(user?.discord_id && user?.twitch_id);
-  const capacity = getBoxCapacity(
-    user?.subscriber ?? false,
-    linked,
-    user?.box_space ?? 0,
-  );
+  const capacity = user ? getPCBoxCapacity(user) : 0;
 
   const handleUpgrade = async () => {
     if (!user) return;
     if (
       !confirm(
-        'Upgrade PC Box by 10 slots for 10,000 silver? This cannot be undone.',
+        `Upgrade PC Box by ${PC_BOX.UPGRADE_SLOTS} slots for ${PC_BOX.UPGRADE_COST.toLocaleString()} silver? This cannot be undone.`,
       )
     )
       return;
     setUpgrading(true);
     try {
-      const res = await fetchPatch<
-        { cash: number; box_space: number },
-        { action: string }
-      >(`/api/users/${user.discord_id}`, { action: 'upgrade_box' });
-      if (res) setStateUser({ ...user, ...res });
+      const updated = await fetchPatch<User, { action: string }>(API_URLS.ME, {
+        action: 'upgrade_box',
+      });
+      if (updated) setStateUser(updated);
     } finally {
       setUpgrading(false);
     }
   };
 
   const handleRelease = async (id: string, pokemonName: string) => {
-    if (
-      !confirm(
-        `Release ${formatPokemonName(pokemonName)}? This cannot be undone.`,
-      )
-    )
-      return;
+    if (!confirm(`Release ${pokemonName}? This cannot be undone.`)) return;
     setReleasing(id);
     try {
       const res = await fetchDelete(`/api/catches/${id}`);
@@ -161,6 +122,7 @@ export const PcBox = () => {
     setLoadingMore(false);
   };
 
+  if (isUserFetched && !user?.discord) redirect('/dashboard');
   if (loading) return <Loading />;
 
   return (
@@ -183,8 +145,10 @@ export const PcBox = () => {
           <button
             className={styles.upgradeButton}
             onClick={handleUpgrade}
-            disabled={upgrading || (user?.cash ?? 0) < 10000}>
-            {upgrading ? '...' : 'Add 10 Slots — 10,000'}
+            disabled={upgrading || (user?.cash ?? 0) < PC_BOX.UPGRADE_COST}>
+            {upgrading
+              ? '...'
+              : `Add ${PC_BOX.UPGRADE_SLOTS} Slots — ${PC_BOX.UPGRADE_COST.toLocaleString()}`}
             <SilverIcon size={14} />
           </button>
         </div>
@@ -215,7 +179,7 @@ export const PcBox = () => {
       ) : (
         <div className={styles.grid}>
           {catches.map(c => {
-            const pokemon = pokemonMap.get(c.pokemon_id);
+            const pokemon = POKEMON_BY_ID.get(c.pokemon_id);
             if (!pokemon) return null;
             return (
               <div key={c.catch_id} className={styles.slot}>
@@ -226,24 +190,18 @@ export const PcBox = () => {
                   </span>
                   {c.favorite && <span className={styles.favorite}>★</span>}
                   <img
-                    src={
-                      c.shiny
-                        ? pokemon.sprite.replace('/normal/', '/shiny/')
-                        : pokemon.sprite
-                    }
+                    src={getPokemonIcon(pokemon, c)}
                     alt={pokemon.name}
                     className={styles.sprite}
                   />
-                  <span className={styles.name}>
-                    {formatPokemonName(pokemon.name)}
-                  </span>
+                  <span className={styles.name}>{pokemon.name}</span>
                   <div className={styles.types}>
                     {pokemon.types.map(type => (
                       <span
                         key={type}
                         className={`${styles.type} ${styles[type]}`}>
                         <img
-                          src={POKEMON_TYPE_IMAGE_MAP[type]}
+                          src={getPokemonTypeImage(type)}
                           alt={type}
                           className={styles.typeImage}
                         />
@@ -253,7 +211,7 @@ export const PcBox = () => {
                   </div>
                   <div className={styles.meta}>
                     {c.gender &&
-                      !['nidoran-f', 'nidoran-m'].includes(pokemon.name) && (
+                      !['nidoran-f', 'nidoran-m'].includes(pokemon.slug) && (
                         <span className={styles.gender}>
                           {c.gender === 'female' ? '♀' : '♂'}
                         </span>
@@ -262,10 +220,7 @@ export const PcBox = () => {
                   </div>
                   <div className={styles.caught}>
                     <img
-                      src={
-                        POKEBALL_IMAGE_MAP[c.ball_used] ??
-                        POKEBALL_IMAGE_MAP.pokeball
-                      }
+                      src={getPokeballImage(c.ball_used)}
                       alt="Pokéball"
                       className={styles.pokeball}
                     />

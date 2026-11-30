@@ -125,13 +125,19 @@ export const GameTable = ({
 
     for (let i = 0; i < newDealerCount; i++) {
       cardTimers.push(
-        setTimeout(() => setDisplayedDeckSize(prev => prev - 1), i * CARD_STAGGER),
+        setTimeout(
+          () => setDisplayedDeckSize(prev => prev - 1),
+          i * CARD_STAGGER,
+        ),
       );
     }
     for (let i = 0; i < newPlayerCount; i++) {
       const order = initialDeal ? i + 1 : i;
       cardTimers.push(
-        setTimeout(() => setDisplayedDeckSize(prev => prev - 1), order * CARD_STAGGER),
+        setTimeout(
+          () => setDisplayedDeckSize(prev => prev - 1),
+          order * CARD_STAGGER,
+        ),
       );
     }
 
@@ -151,7 +157,7 @@ export const GameTable = ({
       clearTimeout(timer);
       cardTimers.forEach(clearTimeout);
     };
-  }, [playerHand, dealerHand]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playerHand, dealerHand]);
 
   const isGameOver = GAME_OVER_STATUS_BLK.includes(status);
 
@@ -173,7 +179,8 @@ export const GameTable = ({
           </div>
           <div className={styles.cards}>
             {dealerHand.map((card, i) => {
-              const order = i >= dealerDealStart ? i - dealerDealStart : undefined;
+              const order =
+                i >= dealerDealStart ? i - dealerDealStart : undefined;
               return (
                 <CardBox
                   key={`${gameKey}-${i}`}
@@ -213,7 +220,7 @@ export const GameTable = ({
         <div className={styles.player}>
           <div className={styles.info}>
             <p className={styles.name}>
-              {user?.discord_name || user?.twitch_username || 'PLAYER'}
+              {user?.discord?.name || user?.twitch?.username || 'PLAYER'}
             </p>
             <p className={styles.value}>{playerTotal}</p>
           </div>

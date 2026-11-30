@@ -1,7 +1,7 @@
-import { Catch } from '@parthenonlab/types';
+import { PokemonCatch } from '@parthenonlab/types';
 
 export type CatchesResponse = {
-  catches: Catch[];
+  catches: PokemonCatch[];
   total: number;
   unique: number;
 };

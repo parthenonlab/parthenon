@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
-import { deleteActiveGame, getActiveGames } from '@/services/games';
 import { GameCode } from '@/enums/games';
-import { GameError } from '@/lib/utils';
+import { toErrorResponse, withApiAuth } from '@/lib/server';
+import { deleteActiveGame, getActiveGames } from '@/services/games';
 
 /**
  * GET /api/games/:id
@@ -27,18 +25,10 @@ export const GET = withApiAuth(
     }
 
     try {
-      await connectDatabase();
-
       const games = await getActiveGames(id);
       return NextResponse.json(games);
     } catch (error) {
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );
@@ -78,21 +68,10 @@ export const DELETE = withApiAuth(
     }
 
     try {
-      await connectDatabase();
-
       const game = await deleteActiveGame(id, code as GameCode);
       return NextResponse.json(game);
     } catch (error) {
-      if (error instanceof GameError) {
-        return NextResponse.json({ error: error.message }, { status: error.status });
-      }
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );

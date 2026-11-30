@@ -16,7 +16,7 @@ export const Invite = () => {
   if (!isUserFetched) return <Loading />;
 
   const isRestricted =
-    !user || !whitelist.includes(user.discord_username ?? '');
+    !user || !whitelist.includes(user.discord?.username ?? '');
 
   return (
     <div className={styles.invite}>

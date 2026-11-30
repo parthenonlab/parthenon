@@ -1,0 +1,74 @@
+@use '@/styles/variables' as *;
+
+.connect {
+  padding: 0 25px;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 18px;
+  margin: 12px auto 0;
+  max-width: 280px;
+
+  @media screen and (min-width: $tablet-width) {
+    font-size: 18px;
+    line-height: 30px;
+    max-width: 420px;
+  }
+}
+
+.button {
+  align-items: center;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  margin: 20px auto 0;
+  padding: 10px 15px;
+
+  @media screen and (min-width: $tablet-width) {
+    margin-top: 30px;
+    min-width: 350px;
+    padding: 20px 25px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  &.discord {
+    background-color: var(--discord-background);
+  }
+
+  &.twitch {
+    background-color: var(--twitch-background);
+  }
+
+  svg path {
+    fill: var(--text-headline);
+  }
+
+  span {
+    color: var(--text-headline);
+    font-size: 16px;
+    font-weight: 600;
+    margin-left: 8px;
+
+    @media screen and (min-width: $tablet-width) {
+      font-size: 26px;
+    }
+  }
+}
+
+.error {
+  font-size: 12px;
+  margin: 12px auto 0;
+  max-width: 280px;
+
+  @media screen and (min-width: $tablet-width) {
+    font-size: 16px;
+    max-width: 420px;
+  }
+}

@@ -1,19 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
-  POKEBALL_IMAGE_MAP,
-  POKEMON_TYPE_IMAGE_MAP,
-  POKEMON_TYPE_MAP,
-  POKEMON_URLS,
-} from '@/constants/pokemon';
+  getPokeballImage,
+  getPokemonIcon,
+  getPokemonTypeImage,
+  POKEMON_LIST,
+} from '@parthenonlab/core';
 
 import { Loading } from '@/components';
-import { useFetch } from '@/hooks';
-import { Pokemon } from '@/interfaces/games';
-import { formatPokemonName } from '@/lib/utils';
+import { API_URLS } from '@/constants/api';
+import { useFetch, useParthenon } from '@/hooks';
 
 import type { CatchesResponse } from '@/interfaces/catch';
 
@@ -24,34 +24,18 @@ interface CaughtEntry {
   count: number;
 }
 
-const fetchAllPokemon = async (): Promise<Pokemon[]> => {
-  const listRes = await fetch(`${POKEMON_URLS.POKEAPI}?limit=151`);
-  const list = await listRes.json();
-
-  return list.results.map(
-    (entry: { name: string; url: string }, i: number) => ({
-      id: i + 1,
-      name: entry.name,
-      sprite: `${POKEMON_URLS.POKEMONDB}/${entry.name}.png`,
-      types: POKEMON_TYPE_MAP[entry.name] ?? [],
-    }),
-  );
-};
+const DEFAULT_ICON = { gender: null, shiny: false };
 
 export const Pokedex = () => {
   const { fetchGet } = useFetch();
-  const [pokemon, setPokemon] = useState<Pokemon[]>([]);
+  const { isUserFetched, user } = useParthenon();
   const [caughtMap, setCaughtMap] = useState<Map<number, CaughtEntry>>(
     new Map(),
   );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      fetchAllPokemon(),
-      fetchGet<CatchesResponse>('/api/catches?limit=0'),
-    ]).then(([allPokemon, result]) => {
-      setPokemon(allPokemon);
+    fetchGet<CatchesResponse>(`${API_URLS.CATCHES}?limit=0`).then(result => {
       const map = new Map<number, CaughtEntry>();
       for (const c of result?.catches ?? []) {
         const existing = map.get(c.pokemon_id);
@@ -71,6 +55,7 @@ export const Pokedex = () => {
     });
   }, [fetchGet]);
 
+  if (isUserFetched && !user?.discord) redirect('/dashboard');
   if (loading) return <Loading />;
 
   return (
@@ -87,7 +72,7 @@ export const Pokedex = () => {
         Unique: {caughtMap.size}
       </p>
       <div className={styles.grid}>
-        {pokemon.map(p => {
+        {POKEMON_LIST.map(p => {
           const entry = caughtMap.get(p.id);
           return (
             <div
@@ -99,22 +84,24 @@ export const Pokedex = () => {
               {entry && (
                 <div className={styles.caughtBadge}>
                   <img
-                    src={POKEBALL_IMAGE_MAP.pokeball}
+                    src={getPokeballImage('pokeball')}
                     alt="Pokéball"
                     className={styles.pokeball}
                   />
                   {entry.count > 1 && <span>x{entry.count}</span>}
                 </div>
               )}
-              <img src={p.sprite} alt={p.name} className={styles.sprite} />
-              {entry && (
-                <span className={styles.name}>{formatPokemonName(p.name)}</span>
-              )}
+              <img
+                src={getPokemonIcon(p, DEFAULT_ICON)}
+                alt={p.name}
+                className={styles.sprite}
+              />
+              {entry && <span className={styles.name}>{p.name}</span>}
               <div className={styles.types}>
                 {p.types.map(type => (
                   <span key={type} className={`${styles.type} ${styles[type]}`}>
                     <img
-                      src={POKEMON_TYPE_IMAGE_MAP[type]}
+                      src={getPokemonTypeImage(type)}
                       alt={type}
                       className={styles.typeImage}
                     />

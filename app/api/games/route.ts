@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
-import { createActiveGame, updateActiveGame } from '@/services/games';
-import { DecryptionError, GameError } from '@/lib/utils';
 import { GameCode } from '@/enums/games';
+import { toErrorResponse, withApiAuth } from '@/lib/server';
+import { createActiveGame, updateActiveGame } from '@/services/games';
 
 const validCodes = Object.values(GameCode);
 
@@ -25,8 +23,6 @@ export const PATCH = withApiAuth(
     discordId: string,
   ) => {
     try {
-      await connectDatabase();
-
       const payload = await request.json();
 
       if (
@@ -46,19 +42,7 @@ export const PATCH = withApiAuth(
 
       return NextResponse.json(game);
     } catch (error) {
-      if (error instanceof DecryptionError) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-      if (error instanceof GameError) {
-        return NextResponse.json({ error: error.message }, { status: error.status });
-      }
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );
@@ -79,8 +63,6 @@ export const POST = withApiAuth(
     discordId: string,
   ) => {
     try {
-      await connectDatabase();
-
       const payload = await request.json();
 
       if (
@@ -98,19 +80,7 @@ export const POST = withApiAuth(
 
       return NextResponse.json(game, { status: 201 });
     } catch (error) {
-      if (error instanceof DecryptionError) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-      if (error instanceof GameError) {
-        return NextResponse.json({ error: error.message }, { status: error.status });
-      }
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );

@@ -1,9 +1,13 @@
 export const DISCORD_COMMANDS = [
   {
     name: '/8ball',
-    sub: '<value>',
+    sub: '<question>',
     description: 'Play a game of Magic 8-Ball',
-    note: 'Accepted Value: <question>',
+  },
+  {
+    name: '/claim',
+    description: 'Claim your daily silver coins',
+    note: 'Note: Once per day',
   },
   {
     name: '/coinflip',
@@ -11,54 +15,52 @@ export const DISCORD_COMMANDS = [
   },
   {
     name: '/explore',
-    description: 'Explore the wild and find Pokémon',
+    description: 'Explore the wild and find some Pokémon!',
   },
   {
     name: '/gamble',
-    sub: '<value>',
-    description: 'Play your points for a chance to double it',
+    sub: '<amount>',
+    description: 'Play your silver coins for a chance to double it',
     note: 'Accepted Values: <positive number> | half | all',
   },
   {
     name: '/give',
-    sub: '<@member> <value>',
-    description: 'Give your points to another user',
+    sub: '<@user> <amount>',
+    description: 'Give silver coins to another user',
     note: 'Accepted Value: <positive number>',
   },
   {
     name: '/help',
-    description: 'Display the links for Commands and FAQ',
-    note: 'Note: Global Command',
+    description: 'Display official links for commands and FAQ',
   },
   {
     name: '/inventory',
-    description: 'View your inventory of items',
+    description: 'Check your inventory',
   },
   {
     name: '/leaderboard',
-    description: 'Display the top five users with the most coins',
-  },
-  {
-    name: '/link',
-    sub: '<value>',
-    description: 'Merge your Discord and Twitch accounts',
-    note: 'Accepted Value: <code>',
+    description: 'Display a leaderboard based on amount of silver coins',
   },
   {
     name: '/points',
-    description: 'View your current balance',
+    description: 'Display the amount of silver coins you have',
   },
   {
     name: '/pokedex',
-    description: 'View your collection of Pokémon',
+    description: 'View your Pokédex on Parthenon!',
+  },
+  {
+    name: '/profile',
+    description: 'Display your profile',
   },
   {
     name: '/shop',
-    description: 'View the shop of items you can buy with your points',
+    description: 'Browse the shop and buy items with your silver coins!',
   },
   {
     name: '/star',
-    sub: '<@member>',
-    description: 'Give a star to a user as a form of endorsement',
+    sub: '<@user>',
+    description: 'Give a star as a form of endorsement',
+    note: 'Note: Once per day',
   },
 ];

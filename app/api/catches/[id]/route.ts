@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
-import { deleteCatch } from '@/services/catch';
+import { deleteCatch } from '@parthenonlab/services';
+
+import { toErrorResponse, withApiAuth } from '@/lib/server';
 
 /**
  * DELETE /api/catches/:id
@@ -17,8 +17,6 @@ export const DELETE = withApiAuth<{ id: string }>(
     discordId: string,
   ) => {
     try {
-      await connectDatabase();
-
       const { id } = await context.params;
       const deleted = await deleteCatch(id, discordId);
 
@@ -28,13 +26,7 @@ export const DELETE = withApiAuth<{ id: string }>(
 
       return NextResponse.json(deleted);
     } catch (error) {
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );
