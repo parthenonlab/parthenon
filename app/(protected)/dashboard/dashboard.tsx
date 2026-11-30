@@ -1,14 +1,15 @@
 'use client';
 
-import { useUser } from '@clerk/nextjs';
 import Image from 'next/image';
+import { useUser } from '@clerk/nextjs';
+
+import { formatNumberToString } from '@parthenonlab/core';
 
 import { Loading } from '@/components';
 import { useParthenon } from '@/hooks';
 import { SilverIcon, StarIcon } from '@/images/icons';
-import { formatNumberToString } from '@/lib/utils';
 
-import { AccountLinked, Instructions, Register } from './components';
+import { AccountLinked, Connect, Register } from './components';
 import styles from './page.module.scss';
 
 export const Dashboard = () => {
@@ -19,22 +20,30 @@ export const Dashboard = () => {
     if (!isUserFetched) return <Loading />;
     if (!user) return <Register />;
 
-    if (!user.discord_username)
-      return user.twitch_username ? <Instructions code={user.user_id} /> : null;
+    if (!user.discord) return <Connect provider="discord" />;
 
-    if (!user.twitch_username) return <Instructions />;
+    if (!user.twitch) {
+      // Clerk has a verified Twitch account, but the server couldn't link it
+      const twitchTaken = !!userClerk?.externalAccounts.some(
+        account =>
+          account.provider === 'twitch' &&
+          account.verification?.status === 'verified',
+      );
+
+      return <Connect provider="twitch" taken={twitchTaken} />;
+    }
 
     return (
       <AccountLinked
-        discord={user.discord_username}
-        twitch={user.twitch_username}
+        discord={user.discord.username}
+        twitch={user.twitch.username}
       />
     );
   };
 
   const nameLabel =
     user &&
-    (user.discord_name ?? user.discord_username ?? user.twitch_username);
+    (user.discord?.name ?? user.discord?.username ?? user.twitch?.username);
 
   const displayName = nameLabel ? `, ${nameLabel}` : '';
 

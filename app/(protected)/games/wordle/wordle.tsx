@@ -3,11 +3,11 @@
 import { redirect } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { INITIAL_WORDLE, WORDLE_MAX_ATTEMPTS } from '@parthenonlab/core';
 import { Stats as StatsData, WordleStats } from '@parthenonlab/types';
 
 import { API_URLS } from '@/constants/api';
-import { INITIAL_WORDLE } from '@/constants/stats';
-import { MAX_ATTEMPTS, WORD_LENGTH, WORD_LIST } from '@/constants/wordle';
+import { WORD_LENGTH, WORD_LIST } from '@/constants/wordle';
 
 import {
   GameCode,
@@ -71,7 +71,7 @@ export const Wordle = () => {
   currentGuessRef.current = currentGuess;
   gameStatusRef.current = status;
 
-  const discordId = user?.discord_id;
+  const discordId = user?.discord?.id;
 
   useEffect(() => {
     if (!isUserFetched || isStatsFetched || !discordId) return;
@@ -244,11 +244,11 @@ export const Wordle = () => {
     setPage(GamePage.Overview);
   }, [onReset]);
 
-  if (isUserFetched && (!user || !user?.discord_id)) redirect('/dashboard');
+  if (isUserFetched && !user?.discord) redirect('/dashboard');
 
   const guessesArray = useMemo<WordleGuess[]>(() => {
     // + 1 to take into account the current guess
-    const fillLength = MAX_ATTEMPTS - (guesses.length + 1);
+    const fillLength = WORDLE_MAX_ATTEMPTS - (guesses.length + 1);
 
     const fillArray: WordleGuess[] =
       fillLength > 0
@@ -259,7 +259,7 @@ export const Wordle = () => {
         : [];
 
     const currentGuessArray: WordleGuess[] =
-      guesses.length < MAX_ATTEMPTS
+      guesses.length < WORDLE_MAX_ATTEMPTS
         ? [{ word: currentGuess, result: initialGuessResult }]
         : [];
 

@@ -13,30 +13,23 @@ const FAQ = () => {
       <h1>FREQUENTLY ASKED QUESTIONS</h1>
       <div className={styles.questions}>
         <h2>How can I link my Discord and Twitch accounts?</h2>
-        <p>
-          If you use the same email for Twitch and Discord, log in via each
-          platform on this site to link automatically.
-        </p>
-        <p>
-          Otherwise, if you have different email addresses, follow these steps:
-        </p>
         <ol>
-          <li>Login on this website via Twitch and copy the code provided</li>
+          <li>Log in on this website with either Discord or Twitch</li>
           <li>
-            Go to the Discord server and use the <code>/link</code> command and
-            paste the code
+            On your Dashboard, click the "Connect Twitch" or "Connect Discord"
+            button
           </li>
-          <li>
-            After you submit, you will see a confirmation that your accounts are
-            linked
-          </li>
+          <li>Authorize the other account and you will be linked</li>
         </ol>
+        <p>
+          Once linked, your coins from both accounts are combined and you can
+          log in with either one.
+        </p>
         <h2>What if I linked the wrong account?</h2>
         <p>
-          You can go back to the Home page and unlink your accounts by clicking
-          the "Unlink Twitch Account" button. All of your coins will stay in
-          your Discord account and your Twitch account will not be associated
-          anymore.
+          Log in with Discord, go to your Dashboard and click the "Unlink Twitch
+          Account" button. All of your coins will stay in your Discord account
+          and your Twitch account will not be associated anymore.
         </p>
         <h2>Can I add Little Owl to my server?</h2>
         <p>

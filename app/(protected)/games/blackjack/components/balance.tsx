@@ -1,5 +1,7 @@
+import { formatNumberToString } from '@parthenonlab/core';
+
 import { SilverIcon } from '@/images/icons';
-import { formatNumberToString } from '@/lib/utils';
+
 import styles from '../styles/balance.module.scss';
 
 export const Balance = ({
