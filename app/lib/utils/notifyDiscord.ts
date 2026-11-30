@@ -1,5 +1,5 @@
+import { formatNumberToString } from '@parthenonlab/core';
 import { User } from '@parthenonlab/types';
-import { formatNumberToString } from '@/lib/utils';
 
 interface EmbedAuthor {
   name: string;
@@ -13,15 +13,15 @@ interface EmbedOptions {
 }
 
 const getUserName = (user: User) =>
-  user.discord_name ??
-  user.discord_username ??
-  user.twitch_username ??
+  user.discord?.name ??
+  user.discord?.username ??
+  user.twitch?.username ??
   'Unknown';
 
 const getUserFooter = (user: User) =>
-  user.discord_id
-    ? `Discord ID: ${user.discord_id}`
-    : `Twitch ID: ${user.twitch_id}`;
+  user.discord
+    ? `Discord ID: ${user.discord.id}`
+    : `Twitch ID: ${user.twitch?.id}`;
 
 const getUserAuthor = (
   user: User,

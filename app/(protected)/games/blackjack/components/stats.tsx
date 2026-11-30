@@ -1,4 +1,4 @@
-import { INITIAL_BLACKJACK } from '@/constants/stats';
+import { INITIAL_BLACKJACK } from '@parthenonlab/core';
 import { BlackjackStats } from '@parthenonlab/types';
 
 import styles from '../styles/stats.module.scss';

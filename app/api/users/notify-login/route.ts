@@ -1,36 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { currentUser } from '@clerk/nextjs/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { toErrorResponse, withSessionAuth } from '@/lib/server';
 import { loginNotification } from '@/lib/utils';
-import { getUser } from '@/services/user';
 
-export const POST = withApiAuth(
+export const POST = withSessionAuth(
   async (
     request: NextRequest,
     _context: { params: Promise<{}> },
-    discordId: string,
+    { clerkUser, user },
   ) => {
     try {
-      await connectDatabase();
-      const [user, clerkUser] = await Promise.all([
-        getUser(discordId, 'discord'),
-        currentUser(),
-      ]);
       const { path } = await request.json().catch(() => ({ path: undefined }));
 
-      if (user) await loginNotification(user, clerkUser?.imageUrl, path);
+      await loginNotification(user, clerkUser.imageUrl, path);
 
       return NextResponse.json({ success: true });
     } catch (error) {
-      return NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Internal server error',
-        },
-        { status: 500 },
-      );
+      return toErrorResponse(error);
     }
   },
 );

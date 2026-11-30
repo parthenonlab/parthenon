@@ -13,7 +13,7 @@ export const Games = () => {
   const { isUserFetched, user } = useParthenon();
 
   if (!isUserFetched) return <Loading />;
-  if (!user?.discord_username) redirect('/dashboard');
+  if (!user?.discord) redirect('/dashboard');
 
   return (
     <div className={styles.games}>

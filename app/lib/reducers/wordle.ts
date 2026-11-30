@@ -1,7 +1,8 @@
+import { WORDLE_MAX_ATTEMPTS } from '@parthenonlab/core';
+
 import {
   ANSWER_LIST,
   INITIAL_STATE_WDL,
-  MAX_ATTEMPTS,
   WORD_LENGTH,
   WORD_LIST,
   WORDLE_REWARDS,
@@ -33,10 +34,10 @@ const generateAnswer = () => {
 const getLetterResult = (
   guess: string[],
   answer: string,
-  keyResults: { [key: string]: WordleKeyStatus }
+  keyResults: { [key: string]: WordleKeyStatus },
 ): WordleKeyStatus[] => {
   const result: WordleKeyStatus[] = Array(guess.length).fill(
-    WordleKeyStatus.Absent
+    WordleKeyStatus.Absent,
   );
   const answerArray = answer.split('');
   const guessArray = [...guess];
@@ -83,7 +84,7 @@ const getLetterResult = (
  */
 export const wordleReducer = (
   state: WordleState,
-  action: WordleAction
+  action: WordleAction,
 ): WordleState => {
   const isGameOver =
     state.status === WordleStatus.Answered ||
@@ -135,7 +136,7 @@ export const wordleReducer = (
       const result = getLetterResult(
         state.currentGuess.split(''),
         state.answer,
-        newKeyResults
+        newKeyResults,
       );
 
       const newGuess: WordleGuess = { word: state.currentGuess, result };
@@ -144,9 +145,9 @@ export const wordleReducer = (
       const newStatus =
         state.currentGuess === state.answer
           ? WordleStatus.Answered
-          : newGuesses.length >= MAX_ATTEMPTS
-          ? WordleStatus.Completed
-          : WordleStatus.Playing;
+          : newGuesses.length >= WORDLE_MAX_ATTEMPTS
+            ? WordleStatus.Completed
+            : WordleStatus.Playing;
 
       const newReward =
         newStatus === WordleStatus.Answered

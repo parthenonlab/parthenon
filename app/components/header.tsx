@@ -8,13 +8,15 @@ import { useState } from 'react';
 import { SignInButton, SignOutButton, useUser } from '@clerk/nextjs';
 
 import { HEADER_PATHS } from '@/constants/navigation';
+import { useParthenon } from '@/hooks';
 import { MenuCloseIcon, MenuIcon } from '@/images/icons';
 
 import owl from '@/images/owl.png';
 import styles from '@/styles/header.module.scss';
 
 export const Header = () => {
-  const { isSignedIn, user } = useUser();
+  const { isSignedIn, user: clerkUser } = useUser();
+  const { isUserFetched, user } = useParthenon();
   const pathname = usePathname();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -36,12 +38,15 @@ export const Header = () => {
   const modalClass = isModalOpen
     ? `${styles.modal} ${styles.open} ${styles.zIndexAdd}`
     : zIndex
-    ? `${styles.modal} ${styles.zIndexAdd}`
-    : styles.modal;
+      ? `${styles.modal} ${styles.zIndexAdd}`
+      : styles.modal;
 
-  const isDiscordUser = user?.externalAccounts.some(
-    account => account.provider === 'discord'
-  );
+  // Public pages don't fetch the Parthenon user, so fall back to the Clerk login
+  const isDiscordUser = isUserFetched
+    ? !!user?.discord
+    : !!clerkUser?.externalAccounts.some(
+        account => account.provider === 'discord',
+      );
 
   return (
     <>

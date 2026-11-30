@@ -1,8 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useUser } from '@clerk/nextjs';
-import { DiscordIcon, TwitchIcon } from '@/images/icons';
+
+import { User } from '@parthenonlab/types';
+
+import { API_URLS } from '@/constants/api';
 import { useFetch, useParthenon } from '@/hooks';
+import { DiscordIcon, TwitchIcon } from '@/images/icons';
 
 import styles from '../styles/linked.module.scss';
 
@@ -14,26 +19,29 @@ export const AccountLinked = ({
   twitch: string;
 }) => {
   const { user: clerkUser } = useUser();
-  const { user, setStateUser } = useParthenon();
+  const { setStateUser } = useParthenon();
   const { fetchPatch } = useFetch();
+  const [unlinking, setUnlinking] = useState(false);
+
+  // Unlinking needs a Discord login, or the Clerk user would be left without one
+  const canUnlink = !!clerkUser?.externalAccounts.some(
+    account => account.provider === 'discord',
+  );
 
   const handleUnlink = async () => {
     if (!window.confirm('Are you sure you want to unlink your Twitch account?'))
       return;
 
-    const twitchAccounts = clerkUser?.externalAccounts.filter(
-      a => a.provider === 'twitch',
-    );
+    setUnlinking(true);
 
-    await Promise.all(twitchAccounts?.map(a => a.destroy()) ?? []);
-
-    await fetchPatch(`/api/users/${user?.discord_id}`, {
+    const updated = await fetchPatch<User, { action: string }>(API_URLS.ME, {
       action: 'unlink_twitch',
     });
 
-    setStateUser(
-      user ? { ...user, twitch_id: null, twitch_username: null } : null,
-    );
+    if (!updated) return setUnlinking(false);
+
+    await clerkUser?.reload();
+    setStateUser(updated);
   };
 
   return (
@@ -52,9 +60,14 @@ export const AccountLinked = ({
           <span>{discord}</span>
         </div>
       </div>
-      <button className={styles.note} onClick={handleUnlink}>
-        Unlink Twitch Account
-      </button>
+      {canUnlink && (
+        <button
+          className={styles.note}
+          disabled={unlinking}
+          onClick={handleUnlink}>
+          {unlinking ? 'Unlinking...' : 'Unlink Twitch Account'}
+        </button>
+      )}
     </div>
   );
 };

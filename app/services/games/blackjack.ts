@@ -1,20 +1,25 @@
+import { INITIAL_BLACKJACK } from '@parthenonlab/core';
+
+import {
+  getStats,
+  incCash,
+  setLastUsed,
+  setStats,
+} from '@parthenonlab/services';
+
 import { BlackjackStats } from '@parthenonlab/types';
 
-import { INITIAL_BLACKJACK } from '@/constants/stats';
 import { BlackjackStatus, GameCode } from '@/enums/games';
+
 import {
   ActiveGame,
   ActiveGameRequest,
   ActiveGameResult,
   BlackjackGameData,
 } from '@/interfaces/games';
+
 import { decrypt } from '@/lib/utils';
-
-import { UserModel } from '@parthenonlab/models';
-
 import { ActiveGameModel } from '@/models/game';
-import { updateActivity } from '@/services/activity';
-import { getStats, updateStats } from '@/services/stats';
 
 export const updateBlackjackGame = async (
   game: ActiveGame,
@@ -51,20 +56,15 @@ export const updateBlackjackGame = async (
     if (isDouble) cashDelta = -bet;
   }
 
-  await updateStats(GameCode.Blackjack, discordId, updatedStats);
-  await updateActivity('blackjack', discordId);
+  await setStats(discordId, GameCode.Blackjack, updatedStats);
+  await setLastUsed(discordId, 'blackjack');
 
   await ActiveGameModel.findOneAndDelete({
     discord_id: discordId,
     key: game.key,
   });
 
-  if (cashDelta !== 0) {
-    await UserModel.findOneAndUpdate(
-      { discord_id: discordId },
-      { $inc: { cash: cashDelta } },
-    );
-  }
+  if (cashDelta !== 0) await incCash({ discord_id: discordId }, cashDelta);
 
   return { key: updatedKey, cashDelta, stats: updatedStats };
 };
